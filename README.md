@@ -70,10 +70,11 @@ The details (including known limits) are in [docs/en/SAFETY.md](docs/en/SAFETY.m
 
 **Download the DMG (recommended)**: grab the latest `Rind-v*.dmg` from
 [Releases](https://github.com/ahjdzx/rind/releases) and drag Rind into Applications.
-The DMG is built by GitHub Actions on Apple Silicon (arm64) and is **not signed or notarized
-with a Developer ID** — the first launch needs right-click → Open, after that it behaves
-normally. Requires macOS 14+ (development and testing happen on macOS 26). Intel Macs are
-untested.
+The DMG is a universal build (Apple Silicon + Intel) made by GitHub Actions and is **not signed
+or notarized with a Developer ID** — the first launch needs right-click → Open, after that it
+behaves normally. Requires macOS 14+ (development and testing happen on macOS 26 / Apple
+Silicon). On Intel, the core and CLI tests run in CI on an Intel runner; the app itself has only
+been run under Rosetta, not on real Intel hardware — please open an issue if something is off.
 
 **Build from source**: needs macOS and Rust 1.89+. A full Xcode is **not** required
 (GPUI compiles its Metal shaders at runtime).
@@ -87,6 +88,8 @@ cargo test --workspace --exclude rind-app
 ```
 
 To build a DMG yourself: `scripts/package-dmg.sh` (output in `target/dmg/Rind-v<version>.dmg`).
+It packages the architecture of your machine; `RIND_UNIVERSAL=1 scripts/package-dmg.sh` builds
+the universal one (run `rustup target add x86_64-apple-darwin` first).
 
 ## Try it (read-only)
 

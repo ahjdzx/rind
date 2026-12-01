@@ -7,16 +7,18 @@
 
 ## 1. 系统要求
 
-- macOS。开发与验证都在 macOS 26 (Tahoe) / Apple Silicon 上完成，更老的系统与 Intel 机器没有验证过。
+- macOS。开发与验证都在 macOS 26 (Tahoe) / Apple Silicon 上完成，更老的系统没有验证过。
+- Intel 机器：core 与命令行的测试在 CI 的 Intel 机器上跑；界面只在 Rosetta 下运行过，
+  没在真正的 Intel 机器上验证。
 - 运行不需要完整 Xcode（界面用运行时编译的 Metal shader）。
 - 从源码构建需要 Rust **1.89+**（本机用 stable 1.99 验证）。
 
 ## 2. 安装
 
 **下载 DMG（推荐）**：到 [Releases](https://github.com/ahjdzx/rind/releases) 下载最新的
-`Rind-v*.dmg`，把 Rind 拖进「应用程序」就行。DMG 由 GitHub Actions 在 Apple Silicon 上构建
-（arm64），**没有 Developer ID 签名与公证**——第一次打开需要右键 →「打开」，之后就正常了。
-要求 macOS 14+。
+`Rind-v*.dmg`，把 Rind 拖进「应用程序」就行。DMG 是 GitHub Actions 构建的通用包
+（Apple Silicon + Intel），**没有 Developer ID 签名与公证**——第一次打开需要右键 →「打开」，
+之后就正常了。要求 macOS 14+。
 
 **从源码构建**：
 
@@ -28,7 +30,8 @@ cargo build --release -p rind-cli      # 命令行，产物在 target/release/ri
 cargo build --release -p rind-app      # 桌面应用，产物在 target/release/rind-app
 ```
 
-想自己打包 DMG：`scripts/package-dmg.sh`，产物在 `target/dmg/Rind-v<版本>.dmg`。
+想自己打包 DMG：`scripts/package-dmg.sh`，产物在 `target/dmg/Rind-v<版本>.dmg`。默认只打本机架构；
+`RIND_UNIVERSAL=1 scripts/package-dmg.sh` 打通用包（先 `rustup target add x86_64-apple-darwin`）。
 签名与公证、Homebrew cask 这些剩下的工作在 [ROADMAP](ROADMAP.md) 里。
 
 ## 3. 第一次打开

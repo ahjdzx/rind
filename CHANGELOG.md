@@ -3,6 +3,15 @@
 本文件记录 Rind 每个版本的改动，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 工程
+
+- DMG 改成通用包（Apple Silicon + Intel，[#1](https://github.com/ahjdzx/rind/issues/1)）：发布流水线
+  交叉编译 x86_64 那一半，用 `lipo` 合成一个二进制；本地 `RIND_UNIVERSAL=1 scripts/package-dmg.sh`
+  同样可以打。CI 新增在 Intel 机器上跑测试的 job。界面只在 Rosetta 下运行过，
+  没在真正的 Intel 机器上验证。
+
 ## [0.2.4] - 2026-11-11
 
 ### 安全

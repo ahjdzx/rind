@@ -10,7 +10,9 @@ guarantees and what it does not, see [SAFETY.md](SAFETY.md).
 ## 1. Requirements
 
 - macOS. Development and verification happen on macOS 26 (Tahoe) / Apple Silicon; older systems
-  and Intel machines are untested.
+  are untested.
+- Intel Macs: the core and CLI tests run in CI on an Intel runner; the app itself has only been
+  run under Rosetta, not on real Intel hardware.
 - Running it does not require a full Xcode (the interface uses Metal shaders compiled at runtime).
 - Building from source requires Rust **1.89+** (verified locally with stable 1.99).
 
@@ -18,9 +20,9 @@ guarantees and what it does not, see [SAFETY.md](SAFETY.md).
 
 **Download the DMG (recommended)**: grab the latest `Rind-v*.dmg` from
 [Releases](https://github.com/ahjdzx/rind/releases) and drag Rind into Applications.
-The DMG is built by GitHub Actions on Apple Silicon (arm64) and is **not signed or notarized
-with a Developer ID** — the first launch needs right-click → Open, after that it behaves
-normally. Requires macOS 14+.
+The DMG is a universal build (Apple Silicon + Intel) made by GitHub Actions and is **not signed
+or notarized with a Developer ID** — the first launch needs right-click → Open, after that it
+behaves normally. Requires macOS 14+.
 
 **Build from source**:
 
@@ -33,6 +35,8 @@ cargo build --release -p rind-app      # the desktop app; output at target/relea
 ```
 
 To build a DMG yourself: `scripts/package-dmg.sh`, output in `target/dmg/Rind-v<version>.dmg`.
+It packages the architecture of your machine; `RIND_UNIVERSAL=1 scripts/package-dmg.sh` builds
+the universal one (run `rustup target add x86_64-apple-darwin` first).
 Signing, notarization and a Homebrew cask are the remaining work, tracked in
 [ROADMAP](../ROADMAP.md) (Chinese).
 
