@@ -2,7 +2,11 @@
 # 把桌面应用打成可分发的 Rind.app，再封成 DMG。
 #
 # 用法：scripts/package-dmg.sh [输出目录]     （默认 target/dmg）
-# 依赖：macOS（hdiutil / codesign / sips / iconutil）、Rust 工具链；版本号取自工作区 Cargo.toml。
+#       RIND_UNIVERSAL=1 scripts/package-dmg.sh   打通用包（arm64 + x86_64），发布流水线用这个
+# 依赖：macOS（hdiutil / codesign / sips / iconutil / lipo）、Rust 工具链；版本号取自工作区 Cargo.toml。
+# 架构：默认只打本机架构。通用包先按本机架构构建，再交叉编译另一个架构，用 lipo 合成一个
+# 二进制；另一个架构的目标要先装好：rustup target add x86_64-apple-darwin（Intel 机器上是
+# aarch64-apple-darwin）。
 # 图标来自 assets/AppIcon-1024.png（scripts/make-brand-images.py 生成），这里转成 AppIcon.icns。
 # 产物：<输出目录>/Rind-v<版本>.dmg（内含 Rind.app 与 /Applications 快捷方式）。
 #
@@ -22,11 +26,31 @@ fi
 echo "==> 构建 rind-app ${VERSION}（--release）"
 cargo build --release -p rind-app
 
-BIN="${CARGO_TARGET_DIR:-target}/release/rind-app"
+TARGET_DIR="${CARGO_TARGET_DIR:-target}"
+BIN="$TARGET_DIR/release/rind-app"
 if [ ! -x "$BIN" ]; then
   echo "package-dmg: 找不到构建产物 $BIN" >&2
   exit 1
 fi
+
+if [ "${RIND_UNIVERSAL:-0}" = 1 ]; then
+  # 本机架构已经在上面构建过，这里只补另一个，省一遍完整的 release 编译。
+  case "$(lipo -archs "$BIN")" in
+    arm64) OTHER="x86_64-apple-darwin" ;;
+    x86_64) OTHER="aarch64-apple-darwin" ;;
+    *)
+      echo "package-dmg: 认不出 $BIN 的架构：$(lipo -archs "$BIN")" >&2
+      exit 1
+      ;;
+  esac
+  echo "==> 构建另一个架构（$OTHER）"
+  cargo build --release -p rind-app --target "$OTHER"
+  UNIVERSAL="$TARGET_DIR/release/rind-app-universal"
+  lipo -create -output "$UNIVERSAL" "$BIN" "$TARGET_DIR/$OTHER/release/rind-app"
+  lipo "$UNIVERSAL" -verify_arch arm64 x86_64
+  BIN="$UNIVERSAL"
+fi
+echo "==> 架构：$(lipo -archs "$BIN")"
 
 APP="$OUT/Rind.app"
 STAGE="$OUT/stage"

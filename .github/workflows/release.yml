@@ -1,4 +1,4 @@
-# 打包发布：tag（v*）推上来时，在 runner 上构建 rind-app、封成 DMG 并挂到 Release。
+# 打包发布：tag（v*）推上来时，在 runner 上构建 rind-app、封成通用（arm64 + x86_64）DMG 并挂到 Release。
 # 手动 dispatch 也可以跑：只产出构建产物（artifact），不建 Release，用来验证流水线。
 #
 # 为什么单独一个 workflow：界面构建要整棵 GPU 依赖树 + release 编译，比较慢，
@@ -20,8 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # runner 是 Apple Silicon；Intel 那一半靠交叉编译，所以要多装一个目标。
       - name: 安装 Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
 
       - uses: Swatinem/rust-cache@v2
 
@@ -36,8 +39,10 @@ jobs:
           cargo clippy --workspace --all-targets --locked --release -- -D warnings
           cargo test --workspace --locked --release
 
-      - name: 打 DMG
+      - name: 打 DMG（通用包：arm64 + x86_64）
         run: scripts/package-dmg.sh
+        env:
+          RIND_UNIVERSAL: 1
 
       - name: 留档构建产物
         uses: actions/upload-artifact@v4

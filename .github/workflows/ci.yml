@@ -42,6 +42,26 @@ jobs:
         env:
           RUST_BACKTRACE: 1
 
+  # 在真正的 Intel 机器上再跑一遍测试：发布的 DMG 是通用包，x86_64 那一半是交叉编译出来的，
+  # 光能编过不算数。
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: intel
+
+      - name: 测试（x86_64）
+        run: cargo test --workspace --exclude rind-app --locked
+        env:
+          RUST_BACKTRACE: 1
+
   msrv:
     runs-on: macos-latest
     timeout-minutes: 40
