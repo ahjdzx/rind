@@ -43,11 +43,15 @@ if [ "${RIND_UNIVERSAL:-0}" = 1 ]; then
       exit 1
       ;;
   esac
-  echo "==> 构建另一个架构（$OTHER）"
+  # 变量名后面紧跟全角字符时必须加花括号：macOS 的 /bin/sh 会把那几个字节算进变量名。
+  echo "==> 构建另一个架构（${OTHER}）"
   cargo build --release -p rind-app --target "$OTHER"
   UNIVERSAL="$TARGET_DIR/release/rind-app-universal"
   lipo -create -output "$UNIVERSAL" "$BIN" "$TARGET_DIR/$OTHER/release/rind-app"
-  lipo "$UNIVERSAL" -verify_arch arm64 x86_64
+  # 一次只核对一个架构：新版 lipo 的 -verify_arch 不再接受多个架构名。
+  for arch in arm64 x86_64; do
+    lipo "$UNIVERSAL" -verify_arch "$arch"
+  done
   BIN="$UNIVERSAL"
 fi
 echo "==> 架构：$(lipo -archs "$BIN")"
