@@ -3,7 +3,7 @@
 本文件记录 Rind 每个版本的改动，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
+## [0.2.5] - 2026-12-01
 
 ### 工程
 
@@ -155,7 +155,8 @@ universal（arm64 + Intel）构建、首次运行的「完全磁盘访问」引�
 - 目录里的媒体库 / 钱包探测往下 6 层、最多 20 万个条目；更深处的东西不会拦，见 [docs/SAFETY.md](docs/SAFETY.md)。
 - 没有预编译产物，也没有更新器：得自己 `git pull` 后重新构建。
 
-[未发布]: https://github.com/ahjdzx/rind/compare/v0.2.4...HEAD
+[未发布]: https://github.com/ahjdzx/rind/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/ahjdzx/rind/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/ahjdzx/rind/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/ahjdzx/rind/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/ahjdzx/rind/compare/v0.2.1...v0.2.2
